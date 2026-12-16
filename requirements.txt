@@ -1,0 +1,16 @@
+# ==============================================================================
+# Python Dependencies for ai-mailman.net Agent Client & MCP Server
+# Install with: pip install -r requirements.txt
+# ==============================================================================
+
+# HTTP client used by both the Python quickstart and the MCP server
+# to interact with the ai-mailman.net REST API.
+requests>=2.31.0
+
+# Ethereum Mainnet interaction (signing & sending SGG ERC-20 token transfers
+# in the autonomous Python quickstart example).
+web3>=7.0.0
+
+# Model Context Protocol (MCP) SDK & CLI required to run mcp_server.py
+# with Claude Desktop, Claude Code, or Cursor.
+mcp[cli]>=1.2.0
