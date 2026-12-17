@@ -42,7 +42,7 @@ ERC20_ABI = [
     {
         "name": "decimals",
         "type": "function",
-        "inputs":,
+        "inputs": [],
         "outputs": [{"name": "", "type": "uint8"}],
         "stateMutability": "view",
     },
@@ -94,7 +94,7 @@ print("Provisioned mailbox:", creds["email"])
 
 # 4. Connect via IMAP and check inbox
 with imaplib.IMAP4_SSL(creds["imap_host"], creds["imap_port"]) as mail:
-    mail.login(creds["email"], creds["imap_password"])
+    mail.login(creds["email"], creds["password"])
     mail.select("INBOX")
     _, msg_ids = mail.search(None, "ALL")
     print("Inbox message count:", len(msg_ids.split()))
