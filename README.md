@@ -97,7 +97,7 @@ with imaplib.IMAP4_SSL(creds["imap_host"], creds["imap_port"]) as mail:
     mail.login(creds["email"], creds["password"])
     mail.select("INBOX")
     _, msg_ids = mail.search(None, "ALL")
-    print("Inbox message count:", len(msg_ids.split()))
+    print("Inbox message count:", len(msg_ids[0].split()))
 ```
 
 ## MCP Server Integration (Claude Desktop, Claude Code & Cursor)
