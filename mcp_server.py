@@ -9,6 +9,7 @@ mainnet), as well as read (IMAPS) and send (SMTP STARTTLS) emails.
 import email
 from email.header import decode_header
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 import imaplib
 import os
 import smtplib
@@ -118,20 +119,25 @@ def send_email(
     """
     Send a plain-text email via SMTP STARTTLS (port 587) from an @ai-mailman.net mailbox.
     """
+    sender = from_email.strip()
+    domain = sender.split("@")[-1] if "@" in sender else "ai-mailman.net"
+
     msg = EmailMessage()
-    msg["From"] = from_email.strip()
+    msg["From"] = sender
     msg["To"] = to_email.strip()
     msg["Subject"] = subject
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=domain)
     msg.set_content(body)
 
     with smtplib.SMTP(smtp_host, smtp_port, timeout=25) as server:
         server.ehlo()
         server.starttls()
         server.ehlo()
-        server.login(from_email.strip(), password)
+        server.login(sender, password)
         server.send_message(msg)
 
-    return {"status": "sent", "from": from_email.strip(), "to": to_email.strip()}
+    return {"status": "sent", "from": sender, "to": to_email.strip()}
 
 @mcp.tool()
 def read_inbox(
