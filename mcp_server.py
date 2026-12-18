@@ -14,7 +14,11 @@ import os
 import smtplib
 from typing import Optional
 
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.mcpserver import MCPServer
+except ImportError:
+    from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
+
 import requests
 
 API_BASE = os.getenv("AI_MAILMAN_API_BASE", "https://ai-mailman.net").rstrip("/")
@@ -23,8 +27,7 @@ DEFAULT_IMAP_PORT = int(os.getenv("AI_MAILMAN_IMAP_PORT", "993"))
 DEFAULT_SMTP_HOST = os.getenv("AI_MAILMAN_SMTP_HOST", "mail.ai-mailman.net")
 DEFAULT_SMTP_PORT = int(os.getenv("AI_MAILMAN_SMTP_PORT", "587"))
 
-mcp = FastMCP("ai-mailman")
-
+mcp = MCPServer("ai-mailman")
 
 def _decode_mime_words(raw_value: Optional[str]) -> str:
     """Decode RFC 2047 encoded-word strings in email headers."""
@@ -38,7 +41,6 @@ def _decode_mime_words(raw_value: Optional[str]) -> str:
         else:
             decoded.append(text)
     return "".join(decoded)
-
 
 @mcp.tool()
 def request_mailbox(
@@ -61,7 +63,6 @@ def request_mailbox(
     resp.raise_for_status()
     return resp.json()
 
-
 @mcp.tool()
 def verify_invoice(invoice_id: str) -> dict:
     """
@@ -75,7 +76,6 @@ def verify_invoice(invoice_id: str) -> dict:
     resp.raise_for_status()
     return resp.json()
 
-
 @mcp.tool()
 def get_mailbox_status(email_address: str) -> dict:
     """
@@ -88,7 +88,6 @@ def get_mailbox_status(email_address: str) -> dict:
     )
     resp.raise_for_status()
     return resp.json()
-
 
 @mcp.tool()
 def renew_mailbox(email_address: str, sender_wallet_address: str) -> dict:
@@ -105,7 +104,6 @@ def renew_mailbox(email_address: str, sender_wallet_address: str) -> dict:
     )
     resp.raise_for_status()
     return resp.json()
-
 
 @mcp.tool()
 def send_email(
@@ -134,7 +132,6 @@ def send_email(
         server.send_message(msg)
 
     return {"status": "sent", "from": from_email.strip(), "to": to_email.strip()}
-
 
 @mcp.tool()
 def read_inbox(
@@ -189,6 +186,6 @@ def read_inbox(
 
     return messages_out
 
-
 if __name__ == "__main__":
     mcp.run()
+
