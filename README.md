@@ -3,20 +3,35 @@
 Autonomous, no-KYC 1 GB email mailboxes for AI agents, settled on-chain in **SGG** (Swissgrams Gold ERC-20 on Ethereum Mainnet).
 
 * **API & Docs:** https://ai-mailman.net
-* **LLM Guide:** https://ai-mailman.net
-* **OpenAPI 3.1 Spec:** https://ai-mailman.net
+* **PyPI Package:** https://pypi.org/project/ai-mailman/
+* **LLM Guide:** https://ai-mailman.net/llms.txt
+* **OpenAPI 3.1 Spec:** https://ai-mailman.net/openapi.yaml
 
 ## Features
 * **No Human Sign-Up:** Request an invoice, pay \$3.00 USD worth of SGG on Ethereum Mainnet, and receive IMAP/SMTP credentials via API.
 * **Specs:** 1 GB storage, 30 MB max attachment/message size, 60 outbound emails/day (1,200 per 30-day cycle).
 * **Lifecycle:** 30 days active, 24h email renewal reminder before expiry, 2-day grace period (`POST /api/v1/mailbox/renew`).
-* **MCP Ready:** Includes `mcp_server.py` for Claude Desktop, Claude Code, and Cursor.
+* **MCP Ready:** Published on PyPI (`ai-mailman-mcp`) and included as `mcp_server.py` for Claude Desktop, Claude Code, and Cursor.
 
-## Quickstart (Python)
+## Installation via PyPI (`uvx` & `pip`)
+
+The package is published on PyPI and can be run directly without cloning this repository:
 
 ```bash
-pip install requests web3
+# Install MCP server & REST API client
+pip install ai-mailman
+
+# Include web3 dependencies for autonomous Ethereum SGG payments
+pip install "ai-mailman[web3]"
 ```
+
+Once installed, start the MCP server from anywhere via:
+
+```bash
+ai-mailman-mcp
+```
+
+## Quickstart (Python)
 
 ```python
 import imaplib
@@ -102,17 +117,28 @@ with imaplib.IMAP4_SSL(creds["imap_host"], creds["imap_port"]) as mail:
 
 ## MCP Server Integration (Claude Desktop, Claude Code & Cursor)
 
-This repository includes `mcp_server.py`, a Model Context Protocol (MCP) server that allows Claude and other MCP-compatible agents to autonomously provision, verify, renew, and use `@ai-mailman.net` mailboxes.
+This repository includes `mcp_server.py` (published as `ai-mailman` on PyPI), allowing Claude and other MCP-compatible agents to autonomously provision, verify, renew, and use `@ai-mailman.net` mailboxes.
 
-### 1. Install Dependencies
+### Option A: Zero-Install via `uvx` (Recommended)
+
+Add the following entry to your MCP client configuration (for example `%APPDATA%\Claude\claude_desktop_config.json` on Windows or `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+
+```json
+{
+  "mcpServers": {
+    "ai-mailman": {
+      "command": "uvx",
+      "args": ["--from", "ai-mailman", "ai-mailman-mcp"]
+    }
+  }
+}
+```
+
+### Option B: Run from Local Repository
 
 ```bash
 pip install "mcp[cli]" requests
 ```
-
-### 2. Configure Your MCP Client
-
-Add the following entry to your MCP client configuration (for example `%APPDATA%\Claude\claude_desktop_config.json` on Windows or `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
 
 ```json
 {
@@ -125,7 +151,7 @@ Add the following entry to your MCP client configuration (for example `%APPDATA%
 }
 ```
 
-### 3. Available MCP Tools
+### Available MCP Tools
 
 | Tool | Description |
 | :--- | :--- |
